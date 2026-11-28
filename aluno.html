@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="app.css"><div id="app"></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script><script>boot("aluno","Aluno",c=>{
+c.innerHTML=`<div id="m"></div><select id="v"><option value="own">Só a minha escola</option><option value="all">Todas as escolas</option></select><div id="l"></div><h3>Avisos</h3><div id="a"></div>`;
+const m=map("m"),g=L.layerGroup().addTo(m);let sm,sg;
+const pt=()=>{if(!S.stop)return;sm?sm.setLatLng(S.stop):sm=L.marker(S.stop).addTo(m).bindPopup("Seu ponto");poll()};
+m.on("click",e=>{S.stop=[e.latlng.lat,e.latlng.lng];save();pt()});
+window.sel=async id=>{sg=stops(m,await api("/stops?bus_id="+id),sg)};
+async function poll(){const r=await api("/buses"+(S.stop?`?lat=${S.stop[0]}&lng=${S.stop[1]}`:""));if(!Array.isArray(r))return;
+ const vb=r.filter(b=>$("#v").value=="all"||b.school_id==S.school);g.clearLayers();
+ $("#l").innerHTML=vb.map(b=>{if(b.lat)L.marker([b.lat,b.lng],{icon:L.divIcon({html:"🚌",className:"",iconSize:[30,30]})}).addTo(g).bindPopup(esc(b.name));
+  return `<div class="card" onclick="sel(${b.id})"><b>${esc(b.name)}</b> <span class="tag">${b.online?"🟢 ao vivo":"⚪ offline"}</span>`+(b.lat?`<div class="s">${esc(b.status)} · ${b.speed} km/h</div>`+(b.eta?`<div class="eta">≈ ${b.eta} min</div><div class="s">${b.dist} km do seu ponto</div>`:'<div class="s">Toque no mapa para marcar seu ponto.</div>'):'<div class="s">Sem sinal recente.</div>')+'<div class="s">Toque para ver as paradas</div></div>'}).join("")||'<div class="card s">Nenhum ônibus.</div>'}
+const al=async()=>$("#a").innerHTML=fmtA(await api("/alerts?school_ids="+S.school));
+$("#v").onchange=poll;S.stop?pt():poll();al();setInterval(poll,5000);setInterval(al,30000)})</script>

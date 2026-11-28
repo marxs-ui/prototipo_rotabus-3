@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RotaBus · Portal</title><link rel="stylesheet" href="app.css">
+<style>.g{display:grid;gap:12px;margin:16px 0}.t{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid transparent;border-radius:16px;padding:16px;text-decoration:none;color:#222;box-shadow:0 1px 4px #0002}.t:hover,.t.on{border-color:#f5b700;background:#fff7d6}.t i{font-style:normal;font-size:30px}.t b{display:block;font-size:17px}.t span{font-size:13px;color:#555}h1{margin:0}</style>
+<header><span>🚌 RotaBus</span><button class="lk" id="out" style="display:none">Sair</button></header>
+<div class="box" style="padding-top:24px"><h1>Quem é você?</h1><div class="s">Escolha sua área para entrar.</div><div class="g" id="g"></div>
+<a class="lk" href="index.html">Abrir versão tudo-em-um</a></div>
+<script>
+const S=JSON.parse(localStorage.rb||"{}"),A=[["aluno","🎓","Aluno","Acompanhe o ônibus da sua escola","aluno.html"],["motorista","🚌","Motorista","Compartilhe a rota e a localização","motorista.html"],["secretaria","🏫","Secretaria","Gerencie ônibus, paradas e avisos","secretaria.html"],["admin","🔐","Administrador","Escolas, ônibus, senhas e suporte","admin.html"]];
+document.getElementById("g").innerHTML=A.map(a=>`<a class="t${S.role==a[0]?" on":""}" href="${a[4]}"><i>${a[1]}</i><div><b>${a[2]}</b><span>${a[3]}${S.role==a[0]?" · sessão ativa":""}</span></div></a>`).join("");
+if(S.role){const o=document.getElementById("out");o.style.display="";o.onclick=()=>{localStorage.removeItem("rb");location.reload()}}
+</script>
